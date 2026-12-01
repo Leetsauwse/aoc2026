@@ -1,0 +1,5 @@
+(executable
+ (public_name day09)
+ (package aoc2026)
+ (name main)
+ (libraries aoc))

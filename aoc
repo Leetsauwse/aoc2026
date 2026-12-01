@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  cat <<'EOF'
+Usage: ./aoc <day> [OPTIONS]
+
+Examples:
+  ./aoc day1                   Run day 1 (both parts, input.txt)
+  ./aoc day1 --part1           Run day 1 part 1
+  ./aoc day1 --part2 --sample  Run day 1 part 2 using sample.txt
+  ./aoc 1 --part1              Shorthand day number also works
+  ./aoc build                  Build all days
+
+Options passed through to the day executable:
+  --part1, -1, part1    Run only part 1
+  --part2, -2, part2    Run only part 2
+  --sample, -s, sample  Read sample.txt instead of input.txt
+  --file <path>, -f     Read input from a custom file path
+EOF
+}
+
+if [[ $# -eq 0 || "$1" == "-h" || "$1" == "--help" ]]; then
+  usage
+  exit 0
+fi
+
+if [[ "$1" == "build" ]]; then
+  exec dune build
+fi
+
+raw="$1"
+shift
+
+# Accept "1", "01", "day1", or "day01"
+num="${raw#day}"
+if [[ ! "$num" =~ ^[0-9]+$ ]]; then
+  echo "Error: invalid day '$raw'. Expected day1..day12 (or 1..12)." >&2
+  exit 1
+fi
+
+day_int=$((10#$num))
+if (( day_int < 1 || day_int > 12 )); then
+  echo "Error: day $day_int is out of range (expected 1..12)." >&2
+  exit 1
+fi
+
+target=$(printf "day%02d" "$day_int")
+exec dune exec "$target" -- "$@"
